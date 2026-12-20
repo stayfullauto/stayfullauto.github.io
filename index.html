@@ -118,10 +118,10 @@ section.fold{position:relative;height:100vh;height:100svh;min-height:540px;displ
 .lab-card video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
 .lab-card:hover video{transform:scale(1.03)}
 .lab-cta{position:absolute;left:50%;bottom:0;transform:translate(-50%,50%);padding:17px 34px;border:3px solid #0e0e0e;border-radius:999px;background:#f2f2f0;color:#0e0e0e;font:500 18px/1 var(--body);white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .25s}
-.lab-shine{position:absolute;top:-10%;bottom:-10%;left:0;width:20%;pointer-events:none;opacity:0;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.14) 30%,rgba(255,255,255,.5) 50%,rgba(255,255,255,.14) 70%,rgba(255,255,255,0));will-change:transform}
-.lab-clip{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
-.lab-gloss{position:absolute;top:-20%;bottom:-20%;left:0;width:30px;opacity:0;background:linear-gradient(90deg,rgba(14,14,14,0),rgba(14,14,14,.16) 35%,#fff 50%,rgba(14,14,14,.16) 65%,rgba(14,14,14,0));will-change:transform}
-.lab-label{position:relative}
+.lab-card::before,.lab-card::after,.lab-cta::before,.lab-cta::after{content:"";position:absolute;pointer-events:none;inset:0;padding:3px;border-radius:18px;background:conic-gradient(from var(--ca,0deg),rgba(255,255,255,0) 0deg,rgba(255,255,255,0) 236deg,rgba(255,255,255,.5) 310deg,#fff 352deg,rgba(255,255,255,0) 360deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);opacity:var(--co,0)}
+.lab-card::after{padding:8px;filter:blur(7px)}
+.lab-cta::before,.lab-cta::after{inset:-3px;border-radius:inherit;--ca:var(--ba,0deg);opacity:var(--bo,0)}
+.lab-cta::after{inset:-7px;padding:7px;filter:blur(6px)}
 .lab-card:hover .lab-cta{transform:translate(-50%,50%) scale(1.06)}
 .lab-card.lab-go .lab-cta{opacity:0}
 @media (max-width:760px){.lab-head{grid-template-columns:1fr;gap:0}.lab-head .h2{margin-bottom:24px}.lab-card{aspect-ratio:4/5}}
@@ -334,7 +334,7 @@ section{padding-block:96px clamp(64px,9vw,140px)}
       </div>
       <button type="button" class="lab-card" id="labOpen" aria-label="open the lab">
         <span class="lab-media"><video src="playground/lab.mp4" poster="playground/lab.jpg" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video></span>
-        <span class="lab-cta"><span class="lab-clip" aria-hidden="true"><span class="lab-gloss"></span></span><span class="lab-label">step inside <span aria-hidden="true">&rarr;</span></span></span>
+        <span class="lab-cta">step inside <span aria-hidden="true">&rarr;</span></span>
       </button>
     </div>
   </section>
@@ -822,24 +822,19 @@ if (art && renderer) {
     setTimeout(function () { if (warping) { open(); w.remove(); warping = false; card.classList.remove('lab-go'); } }, D + 2500);
   }
   card.addEventListener('click', warp);
-  // one shine, one clock: a soft streak crosses the card, and the same streak runs across the button as it passes
+  // one light, one clock: it runs round the outline of the big card (from the bottom, clockwise), ends where the button sits, then runs round the button
   (function () {
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    var med = card.querySelector('.lab-media'), cta = card.querySelector('.lab-cta'), gl = card.querySelector('.lab-gloss');
-    if (!med || !cta || !gl) return;
-    var sh = document.createElement('span'); sh.className = 'lab-shine'; med.appendChild(sh);
-    var vis = false, CYC = 4600, SWEEP = .62;
+    var cta = card.querySelector('.lab-cta'), vis = false, CYC = 5400, A = .46, B = .72;
     if (window.IntersectionObserver) new IntersectionObserver(function (e) { vis = e[0].isIntersecting; if (vis) requestAnimationFrame(tick); }, { threshold: 0 }).observe(card); else vis = true;
+    function fade(k) { return Math.min(1, k * 8, (1 - k) * 8 + .2); }
     function tick(t) {
       if (!vis) return;
-      if (!warping && !M.classList.contains('open')) {
-        var W = card.clientWidth, bw = cta.offsetWidth, bl = (W - bw) / 2, bandW = Math.max(110, W * .2), p = (t % CYC) / CYC;
-        var on = p < SWEEP, k = on ? p / SWEEP : 0, x = -bandW + k * (W + bandW * 2);
-        sh.style.width = bandW + 'px'; sh.style.opacity = on ? 1 : 0;
-        sh.style.transform = 'translateX(' + x + 'px) skewX(-18deg)';
-        gl.style.width = Math.max(36, bandW * .34) + 'px'; gl.style.opacity = on ? 1 : 0;
-        gl.style.transform = 'translateX(' + (x - bl + bandW * .33) + 'px) skewX(-18deg)';
-      }
+      var p = (t % CYC) / CYC, st = card.style;
+      if (warping || M.classList.contains('open')) { st.setProperty('--co', 0); cta.style.setProperty('--bo', 0); }
+      else if (p < A) { var k = p / A; st.setProperty('--ca', (188 + k * 360) + 'deg'); st.setProperty('--co', Math.max(0, Math.min(1, fade(k)))); cta.style.setProperty('--bo', 0); }
+      else if (p < B) { var k2 = (p - A) / (B - A); cta.style.setProperty('--ba', (k2 * 360 + 8) + 'deg'); cta.style.setProperty('--bo', Math.max(0, Math.min(1, fade(k2)))); st.setProperty('--co', 0); }
+      else { st.setProperty('--co', 0); cta.style.setProperty('--bo', 0); }
       requestAnimationFrame(tick);
     }
   })();
