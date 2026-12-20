@@ -787,7 +787,44 @@ if (art && renderer) {
   // ---- the lab card opens the canvas ----
   var card = document.getElementById('labOpen'); if (!card) return;
   var lv = card.querySelector('video'); if (lv) { lv.muted = true; var lp = lv.play && lv.play(); if (lp && lp.catch) lp.catch(function () {}); }
-  card.addEventListener('click', function () { open(); });
+  // step inside: the film blows up past the screen in a soft, glowing bloom, and the canvas drifts in out of the haze
+  var warping = false;
+  function warp() {
+    if (warping || M.classList.contains('open')) return;
+    if (!card.animate || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) { open(); return; }
+    warping = true;
+    var r = card.getBoundingClientRect(), vw = innerWidth, vh = innerHeight;
+    var dx = vw / 2 - (r.left + r.width / 2), dy = vh / 2 - (r.top + r.height / 2);
+    var sc = Math.max(vw / r.width, vh / r.height) * 1.15;
+    var w = document.createElement('div');
+    w.style.cssText = 'position:fixed;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;z-index:399;border-radius:18px;overflow:hidden;background:#000;pointer-events:none;will-change:transform,filter,opacity';
+    var v = lv ? lv.cloneNode(true) : document.createElement('div');
+    v.removeAttribute('id'); v.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block';
+    if (lv && v.play) { try { v.currentTime = lv.currentTime; } catch (e) {} v.muted = true; var pp = v.play(); if (pp && pp.catch) pp.catch(function () {}); }
+    w.appendChild(v);
+    var g = document.createElement('div');
+    g.style.cssText = 'position:fixed;inset:0;z-index:401;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 50%,rgba(255,244,250,.95) 0%,rgba(255,214,236,.7) 30%,rgba(196,180,255,.35) 58%,rgba(5,5,5,0) 80%)';
+    document.documentElement.appendChild(w); document.documentElement.appendChild(g);
+    var D = 1500, ease = 'cubic-bezier(.55,0,.25,1)';
+    var big = 'translate(' + dx + 'px,' + dy + 'px) scale(' + sc + ')';
+    var huge = 'translate(' + dx + 'px,' + dy + 'px) scale(' + (sc * 1.6) + ')';
+    var a1 = w.animate([
+      { transform: 'none', filter: 'blur(0px) brightness(1) saturate(1)', borderRadius: '18px', opacity: 1, offset: 0 },
+      { transform: big, filter: 'blur(3px) brightness(1.25) saturate(1.35)', borderRadius: '0px', opacity: 1, offset: .62 },
+      { transform: huge, filter: 'blur(22px) brightness(1.9) saturate(1.6)', borderRadius: '0px', opacity: 0, offset: 1 }
+    ], { duration: D, easing: ease, fill: 'forwards' });
+    g.animate([{ opacity: 0 }, { opacity: 0, offset: .38 }, { opacity: .95, offset: .66 }, { opacity: 0 }], { duration: D, easing: 'ease-in-out', fill: 'forwards' });
+    setTimeout(function () {
+      open();
+      world.animate([
+        { transform: 'scale(1.35)', filter: 'blur(14px) brightness(1.6)', opacity: 0 },
+        { transform: 'scale(1)', filter: 'blur(0px) brightness(1)', opacity: 1 }
+      ], { duration: 1100, easing: 'cubic-bezier(.2,.7,.2,1)' });
+    }, D * .6);
+    a1.onfinish = function () { w.remove(); g.remove(); warping = false; };
+    setTimeout(function () { if (warping) { w.remove(); g.remove(); warping = false; } }, D + 600);
+  }
+  card.addEventListener('click', warp);
 
   // ---- infinite canvas ----
   // Endless rows of small thumbnails on a dark speckled field. Every row runs the whole set from a
