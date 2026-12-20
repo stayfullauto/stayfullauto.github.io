@@ -117,13 +117,14 @@ section.fold{position:relative;height:100vh;height:100svh;min-height:540px;displ
 .lab-media{position:absolute;inset:0;border-radius:18px;overflow:hidden}
 .lab-card video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
 .lab-card:hover video{transform:scale(1.03)}
+@property --lab-a{syntax:"<angle>";initial-value:0deg;inherits:false}
 .lab-cta{position:absolute;left:50%;bottom:0;transform:translate(-50%,50%);padding:17px 34px;border:3px solid #0e0e0e;border-radius:999px;background:#f2f2f0;color:#0e0e0e;font:500 18px/1 var(--body);white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .25s}
-.lab-card::before,.lab-card::after,.lab-cta::before,.lab-cta::after{content:"";position:absolute;pointer-events:none;inset:0;padding:3px;border-radius:18px;background:conic-gradient(from var(--ca,0deg),rgba(255,255,255,0) 0deg,rgba(255,255,255,0) 236deg,rgba(255,255,255,.5) 310deg,#fff 352deg,rgba(255,255,255,0) 360deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);opacity:var(--co,0)}
-.lab-card::after{padding:8px;filter:blur(7px)}
-.lab-cta::before,.lab-cta::after{inset:-3px;border-radius:inherit;--ca:var(--ba,0deg);opacity:var(--bo,0)}
-.lab-cta::after{inset:-7px;padding:7px;filter:blur(6px)}
+.lab-cta::before,.lab-cta::after{content:"";position:absolute;inset:-3px;padding:3px;border-radius:inherit;pointer-events:none;background:conic-gradient(from var(--lab-a),rgba(255,255,255,0) 0deg,rgba(255,255,255,0) 215deg,rgba(255,255,255,.35) 270deg,#fff 330deg,rgba(255,255,255,0) 360deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:labSpin 2.6s linear infinite}
+.lab-cta::after{inset:-7px;padding:7px;filter:blur(6px);opacity:.85}
+@keyframes labSpin{to{--lab-a:360deg}}
 .lab-card:hover .lab-cta{transform:translate(-50%,50%) scale(1.06)}
 .lab-card.lab-go .lab-cta{opacity:0}
+@media (prefers-reduced-motion:reduce){.lab-cta::before,.lab-cta::after{animation:none}}
 @media (max-width:760px){.lab-head{grid-template-columns:1fr;gap:0}.lab-head .h2{margin-bottom:24px}.lab-card{aspect-ratio:4/5}}
 /* the canvas */
 .pgm{position:fixed;inset:0;z-index:400;user-select:none;-webkit-user-select:none;background:#050505;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .45s ease;touch-action:none;cursor:grab}
@@ -822,22 +823,6 @@ if (art && renderer) {
     setTimeout(function () { if (warping) { open(); w.remove(); warping = false; card.classList.remove('lab-go'); } }, D + 2500);
   }
   card.addEventListener('click', warp);
-  // one light, one clock: it runs round the outline of the big card (from the bottom, clockwise), ends where the button sits, then runs round the button
-  (function () {
-    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    var cta = card.querySelector('.lab-cta'), vis = false, CYC = 5400, A = .46, B = .72;
-    if (window.IntersectionObserver) new IntersectionObserver(function (e) { vis = e[0].isIntersecting; if (vis) requestAnimationFrame(tick); }, { threshold: 0 }).observe(card); else vis = true;
-    function fade(k) { return Math.min(1, k * 8, (1 - k) * 8 + .2); }
-    function tick(t) {
-      if (!vis) return;
-      var p = (t % CYC) / CYC, st = card.style;
-      if (warping || M.classList.contains('open')) { st.setProperty('--co', 0); cta.style.setProperty('--bo', 0); }
-      else if (p < A) { var k = p / A; st.setProperty('--ca', (188 + k * 360) + 'deg'); st.setProperty('--co', Math.max(0, Math.min(1, fade(k)))); cta.style.setProperty('--bo', 0); }
-      else if (p < B) { var k2 = (p - A) / (B - A); cta.style.setProperty('--ba', (k2 * 360 + 8) + 'deg'); cta.style.setProperty('--bo', Math.max(0, Math.min(1, fade(k2)))); st.setProperty('--co', 0); }
-      else { st.setProperty('--co', 0); cta.style.setProperty('--bo', 0); }
-      requestAnimationFrame(tick);
-    }
-  })();
 
   // ---- infinite canvas ----
   // Endless rows of small thumbnails on a dark speckled field. Every row runs the whole set from a
