@@ -119,12 +119,17 @@ section.fold{position:relative;height:100vh;height:100svh;min-height:540px;displ
 .lab-card:hover video{transform:scale(1.03)}
 @property --lab-a{syntax:"<angle>";initial-value:0deg;inherits:false}
 .lab-cta{position:absolute;left:50%;bottom:0;transform:translate(-50%,50%);padding:17px 34px;border:3px solid #0e0e0e;border-radius:999px;background:#f2f2f0;color:#0e0e0e;font:500 18px/1 var(--body);white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .25s}
-.lab-cta::before,.lab-cta::after{content:"";position:absolute;inset:-3px;padding:3px;border-radius:inherit;pointer-events:none;background:conic-gradient(from var(--lab-a),rgba(255,255,255,0) 0deg,rgba(255,255,255,0) 215deg,rgba(255,255,255,.35) 270deg,#fff 330deg,rgba(255,255,255,0) 360deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:labSpin 2.6s linear infinite}
-.lab-cta::after{inset:-7px;padding:7px;filter:blur(6px);opacity:.85}
+.lab-cta::before,.lab-cta::after,.lab-halo{content:"";position:absolute;inset:-3px;padding:3px;border-radius:inherit;pointer-events:none;background:conic-gradient(from var(--lab-a),rgba(255,255,255,0) 0deg,rgba(255,255,255,0) 140deg,rgba(255,255,255,.07) 195deg,rgba(255,255,255,.24) 255deg,rgba(255,255,255,.62) 315deg,#fff 347deg,#fff 352deg,rgba(255,255,255,0) 360deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:labSpin 2.8s linear infinite}
+.lab-cta::after{inset:-9px;padding:9px;filter:blur(8px);opacity:.8}
+.lab-halo{inset:-10px;padding:10px;filter:blur(9px);opacity:.9;background:conic-gradient(from var(--lab-a),rgba(14,14,14,0) 0deg,rgba(14,14,14,0) 150deg,rgba(14,14,14,.22) 250deg,rgba(14,14,14,.55) 320deg,rgba(14,14,14,.8) 350deg,rgba(14,14,14,0) 360deg)}
+.lab-clip{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
+.lab-sheen{position:absolute;top:-30%;bottom:-30%;left:0;width:34%;background:linear-gradient(100deg,rgba(14,14,14,0),rgba(14,14,14,.07) 30%,#fff 50%,rgba(14,14,14,.07) 70%,rgba(14,14,14,0));transform:translateX(-140%) skewX(-20deg);animation:labSheen 2.8s cubic-bezier(.45,0,.25,1) infinite}
+.lab-label{position:relative;z-index:1}
 @keyframes labSpin{to{--lab-a:360deg}}
+@keyframes labSheen{0%,55%{transform:translateX(-140%) skewX(-20deg)}100%{transform:translateX(360%) skewX(-20deg)}}
 .lab-card:hover .lab-cta{transform:translate(-50%,50%) scale(1.06)}
 .lab-card.lab-go .lab-cta{opacity:0}
-@media (prefers-reduced-motion:reduce){.lab-cta::before,.lab-cta::after{animation:none}}
+@media (prefers-reduced-motion:reduce){.lab-cta::before,.lab-cta::after,.lab-halo,.lab-sheen{animation:none}}
 @media (max-width:760px){.lab-head{grid-template-columns:1fr;gap:0}.lab-head .h2{margin-bottom:24px}.lab-card{aspect-ratio:4/5}}
 /* the canvas */
 .pgm{position:fixed;inset:0;z-index:400;user-select:none;-webkit-user-select:none;background:#050505;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .45s ease;touch-action:none;cursor:grab}
@@ -335,7 +340,7 @@ section{padding-block:96px clamp(64px,9vw,140px)}
       </div>
       <button type="button" class="lab-card" id="labOpen" aria-label="open the lab">
         <span class="lab-media"><video src="playground/lab.mp4" poster="playground/lab.jpg" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video></span>
-        <span class="lab-cta">step inside <span aria-hidden="true">&rarr;</span></span>
+        <span class="lab-cta"><span class="lab-halo" aria-hidden="true"></span><span class="lab-clip" aria-hidden="true"><span class="lab-sheen"></span></span><span class="lab-label">step inside <span aria-hidden="true">&rarr;</span></span></span>
       </button>
     </div>
   </section>
