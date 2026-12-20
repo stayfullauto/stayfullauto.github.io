@@ -117,27 +117,30 @@ section.fold{position:relative;height:100vh;height:100svh;min-height:540px;displ
 .lab-card video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
 .lab-card:hover video{transform:scale(1.03)}
 .lab-cta{position:absolute;left:50%;bottom:clamp(22px,4vw,52px);transform:translateX(-50%);perspective:700px;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
-.lab-flip{display:grid;transform-style:preserve-3d;transform-origin:50% 100%;animation:labFlip 3.8s linear infinite}
+.lab-flip{display:grid;transform-style:preserve-3d;transform-origin:50% 100%;animation:labFlip 4.8s linear infinite}
 .lab-face{grid-area:1/1;display:flex;align-items:center;justify-content:center;gap:14px;padding:clamp(18px,2vw,26px) clamp(30px,3.4vw,52px);border-radius:999px;font:600 clamp(18px,2vw,26px)/1 var(--body);letter-spacing:-.01em;white-space:nowrap;box-shadow:0 14px 44px rgba(0,0,0,.5);backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .lab-face.front{background:#f2f2f0;color:#0e0e0e}
 .lab-face.back{background:#0e0e0e;color:#f2f2f0;border:2px solid #f2f2f0;transform:rotateX(180deg)}
 .lab-face i{font-style:normal;display:inline-block;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 .lab-card:hover .lab-cta{transform:translateX(-50%) scale(1.07)}
 .lab-card:hover .lab-face i{transform:translateX(6px)}
-.lab-card.flipping .lab-flip{animation:labGo .75s linear forwards}
+.lab-card.flipping .lab-flip{animation:labGo 1.15s linear forwards}
 @keyframes labFlip{
-0%,52%{transform:translateY(0) rotateX(0) scale(1,1);animation-timing-function:cubic-bezier(.2,.7,.3,1)}
-56%{transform:translateY(0) rotateX(0) scale(1.04,.86);animation-timing-function:cubic-bezier(.2,.7,.3,1)}
-70%{transform:translateY(-64px) rotateX(-180deg) scale(1,1);animation-timing-function:cubic-bezier(.7,0,.8,.4)}
-82%{transform:translateY(0) rotateX(-360deg) scale(1,1)}
-85%{transform:translateY(0) rotateX(-360deg) scale(1.06,.82);animation-timing-function:ease-out}
-90%{transform:translateY(-9px) rotateX(-360deg) scale(1,1);animation-timing-function:ease-in}
-94%,100%{transform:translateY(0) rotateX(-360deg) scale(1,1)}}
+0%,48%{transform:translateY(0) rotateX(0) scale(1,1);animation-timing-function:ease-out}
+52%{transform:translateY(0) rotateX(0) scale(1.06,.82);animation-timing-function:cubic-bezier(.15,.75,.3,1)}
+64%{transform:translateY(-120px) rotateX(-540deg) scale(1,1);animation-timing-function:cubic-bezier(.65,0,.85,.45)}
+76%{transform:translateY(0) rotateX(-1080deg) scale(1,1)}
+78%{transform:translateY(0) rotateX(-1080deg) scale(1.08,.78);animation-timing-function:cubic-bezier(.2,.7,.4,1)}
+83%{transform:translateY(-34px) rotateX(-1080deg) scale(.98,1.04);animation-timing-function:cubic-bezier(.6,0,.9,.5)}
+87%{transform:translateY(0) rotateX(-1080deg) scale(1.05,.88);animation-timing-function:cubic-bezier(.2,.7,.4,1)}
+91%{transform:translateY(-10px) rotateX(-1080deg) scale(1,1);animation-timing-function:cubic-bezier(.6,0,.9,.5)}
+94%,100%{transform:translateY(0) rotateX(-1080deg) scale(1,1)}}
 @keyframes labGo{
-0%{transform:translateY(0) rotateX(0) scale(1.04,.86);animation-timing-function:cubic-bezier(.2,.7,.3,1)}
-45%{transform:translateY(-96px) rotateX(-360deg) scale(1,1);animation-timing-function:cubic-bezier(.7,0,.8,.4)}
-88%{transform:translateY(0) rotateX(-720deg) scale(1,1)}
-100%{transform:translateY(0) rotateX(-720deg) scale(1.08,.8)}}
+0%{transform:translateY(0) rotateX(0) scale(1.08,.8);animation-timing-function:cubic-bezier(.15,.75,.3,1)}
+40%{transform:translateY(-140px) rotateX(-720deg) scale(1,1);animation-timing-function:cubic-bezier(.65,0,.85,.45)}
+72%{transform:translateY(0) rotateX(-1440deg) scale(1.1,.76);animation-timing-function:cubic-bezier(.2,.7,.4,1)}
+86%{transform:translateY(-30px) rotateX(-1440deg) scale(1,1);animation-timing-function:cubic-bezier(.6,0,.9,.5)}
+100%{transform:translateY(0) rotateX(-1440deg) scale(1.06,.86)}}
 @media (prefers-reduced-motion:reduce){.lab-flip{animation:none!important}}
 @media (max-width:760px){.lab-head{grid-template-columns:1fr;gap:0}.lab-head .h2{margin-bottom:24px}.lab-card{aspect-ratio:4/5}}
 /* the canvas */
@@ -846,7 +849,7 @@ if (art && renderer) {
     if (warping || card.classList.contains('flipping') || M.classList.contains('open')) return;
     if (!card.animate || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) { warp(); return; }
     card.classList.add('flipping');
-    setTimeout(function () { warp(); setTimeout(function () { card.classList.remove('flipping'); }, 1700); }, 720);
+    setTimeout(function () { warp(); setTimeout(function () { card.classList.remove('flipping'); }, 1700); }, 820);
   });
 
   // ---- infinite canvas ----
