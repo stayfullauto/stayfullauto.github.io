@@ -715,6 +715,13 @@ if (art && renderer) {
 
   const yaw = 0, pitch = 0;
 
+  // the mask follows the pointer: it turns to face wherever the mouse (or finger) is, on the first screen
+  let px = null, py = null; const look = { x: 0, y: 0 };
+  addEventListener('pointermove', (e) => { px = e.clientX; py = e.clientY; }, { passive: true });
+  addEventListener('pointerdown', (e) => { px = e.clientX; py = e.clientY; }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => { px = py = null; });
+  addEventListener('blur', () => { px = py = null; });
+
   function docTop(el) { let y = 0; for (let n = el; n && n.id !== 'smooth' && n !== document.body; n = n.offsetParent) y += n.offsetTop; return y; }
   let sm = scrollY, top0 = null;
   function frame() {
@@ -741,6 +748,14 @@ if (art && renderer) {
     // turns only with the scroll; still and facing you at the top of the page
     const s = reduce ? 0 : sm;
     let rx = pitch + Math.sin(s * 0.0012) * 0.25, ry = yaw + s * 0.0035, yy = y;
+    {
+      let lw = Math.max(0, Math.min(1, 1 - sm / (H * 0.55))); lw = lw * lw * (3 - 2 * lw);    // only on the first screen
+      const cl = (v) => Math.max(-1, Math.min(1, v));
+      const tx = px == null ? 0 : cl((px - x) / (W * 0.5)) * 0.95 * lw;
+      const ty = py == null ? 0 : cl((py - y) / (H * 0.5)) * 0.55 * lw;
+      look.x += (tx - look.x) * 0.09; look.y += (ty - look.y) * 0.09;
+      rx += look.y; ry += look.x;
+    }
     // Landing: over the last stretch of the page it flies to the spot in the footer and settles facing you
     if (landing) {
       const lTop = docTop(landing), maxS = Math.max(1, document.documentElement.scrollHeight - H);
