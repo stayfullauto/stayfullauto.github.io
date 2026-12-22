@@ -5,7 +5,9 @@
 (function () {
   var root = document.documentElement, KEY = 'fa-theme', st = document.createElement('style');
   st.textContent =
-    '.navend{display:flex;align-items:center;gap:clamp(14px,2vw,28px);justify-self:end}' +
+    '.navend{display:flex;align-items:baseline;gap:clamp(14px,2vw,28px);justify-self:end}' +
+    // the underline hangs below the text, so it doesn't push the words out of line
+    '.navend .navcta{margin-bottom:-3px}' +
     '.themebtn{border:0;background:none;margin:-14px 0;padding:14px 0;cursor:pointer;font:inherit;letter-spacing:inherit;text-transform:lowercase;color:var(--mute);transition:color .2s}' +
     '.themebtn:hover{color:var(--ink)}' +
     'html.dark{--paper:#0e0e0e;--ink:#f2f2f0;--night:#000;--mute:#8c8c88;--soft:#5a5a57;--line:#2b2b2b;--wash:#1a1a1a;color-scheme:dark}' +

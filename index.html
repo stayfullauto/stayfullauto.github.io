@@ -19,7 +19,7 @@
 <meta name="twitter:image" content="https://stayfullauto.com/og.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://stayfullauto.com/#org","name":"full auto","alternateName":["Full Auto","full auto studio","Full Auto Studio"],"url":"https://stayfullauto.com/","logo":"https://stayfullauto.com/icon-512.png","image":"https://stayfullauto.com/og.png","description":"independent creative & digital studio. brands, digital experiences and products, thoughtfully designed and properly built.","email":"stayfullauto@gmail.com","slogan":"sicker than your average."},{"@type":"WebSite","@id":"https://stayfullauto.com/#site","name":"full auto","alternateName":"Full Auto","url":"https://stayfullauto.com/","publisher":{"@id":"https://stayfullauto.com/#org"}}]}</script>
 <meta name="theme-color" content="#ffffff">
-<script src="theme.js?v=1"></script>
+<script src="theme.js?v=2"></script>
 <script>try{if(sessionStorage.getItem('fa-wipe')==='1')document.documentElement.classList.add('wiping');if(sessionStorage.getItem('fa-smart'))document.documentElement.classList.add('smart');if(sessionStorage.getItem('fa-home'))document.documentElement.classList.add('homing')}catch(e){}</script>
 <style>html.wiping body::after{content:'';position:fixed;inset:0;background:#111;z-index:299}html.smart,html.smart body,html.smart #view{background:var(--paper,#fff)!important}html.homing body::after{content:'';position:fixed;inset:0;background:var(--paper,#fff);z-index:299;transition:opacity .8s ease}html.homing.home-go body::after{opacity:0}</style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
@@ -641,6 +641,7 @@ section{padding-block:96px clamp(64px,9vw,140px)}
 // It faces you on load, turns only as you scroll and travels down the page with you.
 import * as THREE from 'three';
 import { GLTFLoader } from './vendor/jsm/loaders/GLTFLoader.js';
+import { makeFlames } from './flames.js?v=3';
 
 const art = document.getElementById('art'), landing = document.getElementById('landing');
 let renderer;
@@ -688,6 +689,8 @@ if (art && renderer) {
   }
   const mat = new THREE.MeshMatcapMaterial({ matcap: stone(), color: 0xffffff, side: THREE.DoubleSide });
 
+  const flames = makeFlames(THREE, renderer, scene, holder, mat);
+
   let ready = false, unit = 1, W = 0, H = 0;   // unit = world units per screen pixel at the model's depth
   function size() {
     W = innerWidth; H = innerHeight;
@@ -727,7 +730,7 @@ if (art && renderer) {
 
   function docTop(el) { let y = 0; for (let n = el; n && n.id !== 'smooth' && n !== document.body; n = n.offsetParent) y += n.offsetTop; return y; }
   let sm = scrollY, top0 = null;
-  function frame() {
+  function frame(now) {
     requestAnimationFrame(frame);
     if (!ready) return;
     if (document.documentElement.classList.contains('splashing')) return;
@@ -777,6 +780,7 @@ if (art && renderer) {
     holder.position.set((x - W / 2) * unit, -(yy - H / 2) * unit, 0);
     holder.scale.setScalar(rad * unit);
     spin.rotation.set(rx, ry, 0);
+    flames(now, DIST, 1 - 0.45 * shrink, document.documentElement.classList.contains('dark'));   // dark mode only; full blaze at the top and the end, lower past the copy
     renderer.render(scene, camera);
   }
   frame();
