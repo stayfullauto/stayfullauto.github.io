@@ -641,7 +641,7 @@ section{padding-block:96px clamp(64px,9vw,140px)}
 // It faces you on load, turns only as you scroll and travels down the page with you.
 import * as THREE from 'three';
 import { GLTFLoader } from './vendor/jsm/loaders/GLTFLoader.js';
-import { makeFlames } from './flames.js?v=3';
+import { makeFlames } from './flames.js?v=5';
 
 const art = document.getElementById('art'), landing = document.getElementById('landing');
 let renderer;
@@ -780,7 +780,7 @@ if (art && renderer) {
     holder.position.set((x - W / 2) * unit, -(yy - H / 2) * unit, 0);
     holder.scale.setScalar(rad * unit);
     spin.rotation.set(rx, ry, 0);
-    flames(now, DIST, 1 - 0.45 * shrink, document.documentElement.classList.contains('dark'));   // dark mode only; full blaze at the top and the end, lower past the copy
+    flames(now, DIST, (W < 760 ? 0.7 : 1) * (1 - 0.45 * shrink), document.documentElement.classList.contains('dark'));   // dark mode only; full blaze at the top and the end, lower past the copy
     renderer.render(scene, camera);
   }
   frame();

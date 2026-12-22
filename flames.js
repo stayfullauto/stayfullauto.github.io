@@ -10,19 +10,30 @@ export function makeFlames(THREE, renderer, scene, holder, maskMat) {
   const shape = rt(THREE.UnsignedByteType); let a = rt(THREE.HalfFloatType), b = rt(THREE.HalfFloatType);
   const white = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
   const shapeCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 40);
+  // Random values come from a table, not from arithmetic: phone chips round differently, which showed up as
+  // square seams between noise cells. Each texel holds a cell's four corners, so neighbours always agree.
+  const M = 256, rnd = new Uint8Array(M * M), tab = new Uint8Array(M * M * 4); let seed = 20261223;
+  for (let i = 0; i < M * M; i++) { seed = (seed * 16807) % 2147483647; rnd[i] = (seed >> 8) & 255; }
+  for (let y = 0; y < M; y++) for (let x = 0; x < M; x++) {
+    const o = (y * M + x) * 4, x1 = (x + 1) % M, y1 = (y + 1) % M;
+    tab[o] = rnd[y * M + x]; tab[o + 1] = rnd[y * M + x1]; tab[o + 2] = rnd[y1 * M + x]; tab[o + 3] = rnd[y1 * M + x1];
+  }
+  const table = new THREE.DataTexture(tab, M, M, THREE.RGBAFormat, THREE.UnsignedByteType);
+  table.minFilter = table.magFilter = THREE.NearestFilter; table.needsUpdate = true;
   const NOISE = `
-    float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
-    float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
-      return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
-    float fbm(vec2 p){ return noise(p) * .55 + noise(p * 2.03 + 7.1) * .3 + noise(p * 4.1 + 3.7) * .15; }`;
+    uniform highp sampler2D table;
+    float noise(vec2 p){ vec2 c = floor(p), f = p - c; f = f * f * f * (f * (f * 6. - 15.) + 10.);
+      vec4 v = texelFetch(table, ivec2(c) & 255, 0);
+      return mix(mix(v.r, v.g, f.x), mix(v.b, v.a, f.x), f.y); }
+    float fbm(vec2 p){ return noise(p) * .6 + noise(p * 2.03 + 7.1) * .28 + noise(p * 4.1 + 3.7) * .12; }`;
   const VERT = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }';
 
   // one step of the fire
   const sim = new THREE.ShaderMaterial({
     depthTest: false, depthWrite: false,
-    uniforms: { prev: { value: null }, shape: { value: shape.texture }, t: { value: 0 }, dt: { value: 0 }, shift: { value: new THREE.Vector2() }, power: { value: 0 } },
+    uniforms: { table: { value: table }, prev: { value: null }, shape: { value: shape.texture }, t: { value: 0 }, dt: { value: 0 }, shift: { value: new THREE.Vector2() }, power: { value: 0 } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }',
-    fragmentShader: `varying vec2 vUv; uniform sampler2D prev, shape; uniform float t, dt, power; uniform vec2 shift; ${NOISE}
+    fragmentShader: `varying vec2 vUv; uniform highp sampler2D prev, shape; uniform float t, dt, power; uniform vec2 shift; ${NOISE}
       void main(){
         vec2 p = vUv * ${SPAN.toFixed(1)};
         float sway = fbm(p * vec2(2.3, 1.5) - vec2(0., t * 1.7)) - .5, curl = noise(p * 6.5 + vec2(t * .8, -t * 3.4)) - .5;
@@ -32,7 +43,7 @@ export function makeFlames(THREE, renderer, scene, holder, maskMat) {
         float h = texture2D(prev, q).r * .8 + .05 * (texture2D(prev, q + vec2(e, 0)).r + texture2D(prev, q - vec2(e, 0)).r + texture2D(prev, q + vec2(0, e)).r + texture2D(prev, q - vec2(0, e)).r);
         // uneven cooling is what splits the fire into tongues
         float c = fbm(p * vec2(4.6, 1.7) - vec2(0., t * 2.3));
-        h -= dt * mix(3.6, 1., power) * (.55 + 7.8 * c * c);
+        h -= dt * mix(3.6, 1., power) * (.75 + 8.6 * c * c);
         // fed from just inside the outline, hotter towards the top, so nothing spills round the chin
         vec2 mid = vec2(.5, .5 - ${LIFT.toFixed(3)} / ${SPAN.toFixed(1)});
         float high = smoothstep(-.75, .25, (vUv.y - mid.y) * ${SPAN.toFixed(1)});
@@ -45,21 +56,36 @@ export function makeFlames(THREE, renderer, scene, holder, maskMat) {
   const simScene = new THREE.Scene(), simCam = new THREE.Camera();
   const simQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), sim); simQuad.frustumCulled = false; simScene.add(simQuad);
 
-  // drawing it: heat to colour. Solid enough at the edge to read on white as well as on black
+  // the glow: the same heat, shrunk to 64 x 64 and blurred wide in two passes
+  const small = () => new THREE.WebGLRenderTarget(64, 64, { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false, generateMipmaps: false });
+  const g1 = small(), g2 = small();
+  const blur = new THREE.ShaderMaterial({
+    depthTest: false, depthWrite: false, uniforms: { src: { value: null }, dir: { value: new THREE.Vector2() } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }',
+    fragmentShader: `varying vec2 vUv; uniform highp sampler2D src; uniform vec2 dir;
+      void main(){ float s = 0., w = 0.; for (int i = -7; i <= 7; i++) { float x = float(i), k = exp(-x * x / 18.); s += texture2D(src, vUv + dir * x).r * k; w += k; } gl_FragColor = vec4(s / w, 0., 0., 1.); }`
+  });
+
+  // drawing it, neon style: a clean electric-blue flame with a near-white core and a soft glow around it
   const look = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false,
-    uniforms: { heat: { value: null }, t: { value: 0 } }, vertexShader: VERT,
-    fragmentShader: `varying vec2 vUv; uniform sampler2D heat; uniform float t; ${NOISE}
+    transparent: true, depthWrite: false, premultipliedAlpha: true,
+    uniforms: { table: { value: table }, heat: { value: null }, glowMap: { value: g2.texture }, t: { value: 0 } }, vertexShader: VERT,
+    fragmentShader: `varying vec2 vUv; uniform highp sampler2D heat, glowMap; uniform float t; ${NOISE}
+      float at(vec2 q){ return texture2D(heat, q).r; }
       void main(){
         vec2 p = vUv * ${SPAN.toFixed(1)};
-        vec2 w = vec2(noise(p * 9. - vec2(0., t * 5.)), noise(p * 9. + vec2(9., -t * 5.))) - .5;
-        float h = texture2D(heat, vUv + w * .02).r;
-        h -= .1 * noise(p * vec2(9., 5.) - vec2(0., t * 5.));
-        vec3 c = mix(vec3(.03, .07, .42), vec3(.04, .24, .92), smoothstep(.06, .26, h));
-        c = mix(c, vec3(.16, .56, 1.), smoothstep(.24, .5, h));
-        c = mix(c, vec3(.72, .93, 1.), smoothstep(.5, .86, h));
-        vec2 m = smoothstep(vec2(0.), vec2(.08), vUv) * smoothstep(vec2(0.), vec2(.08), 1. - vUv);
-        gl_FragColor = vec4(c, smoothstep(.05, .15, h) * m.x * m.y);
+        vec2 q = vUv + (vec2(noise(p * 5. - vec2(0., t * 3.5)), noise(p * 5. + vec2(9., -t * 3.5))) - .5) * .012;
+        float e = 1.1 / ${N.toFixed(1)};
+        // smoothed a touch so the outline is a clean curve at any size
+        float h = at(q) * .28 + .18 * (at(q + vec2(e, 0)) + at(q - vec2(e, 0)) + at(q + vec2(0, e)) + at(q - vec2(0, e)));
+        // glow fades out below the cheeks, clear of the big logo
+        float g = texture2D(glowMap, vUv).r * smoothstep(.2, .46, vUv.y);
+        vec3 c = mix(vec3(0., .3, 1.), vec3(.04, .5, 1.), smoothstep(.12, .34, h));
+        c = mix(c, vec3(.36, .8, 1.), smoothstep(.34, .6, h));
+        c = mix(c, vec3(.92, .99, 1.), smoothstep(.6, .92, h));
+        float body = smoothstep(.1, .15, h), halo = min(.62, g * 1.15);
+        vec2 m = smoothstep(vec2(0.), vec2(.1), vUv) * smoothstep(vec2(0.), vec2(.1), 1. - vUv); float k = m.x * m.y;
+        gl_FragColor = vec4(mix(vec3(0., .34, 1.) * halo, c, body), mix(halo, 1., body)) * k;
       }`
   });
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), look); quad.visible = false; quad.frustumCulled = false; scene.add(quad);
@@ -69,7 +95,7 @@ export function makeFlames(THREE, renderer, scene, holder, maskMat) {
   maskMat.onBeforeCompile = (s) => {
     s.uniforms.uGlow = glow;
     s.fragmentShader = 'uniform float uGlow;\n' + s.fragmentShader.replace('#include <opaque_fragment>',
-      'float rim = pow(1. - abs(normal.z), 1.6) * (.45 + .55 * smoothstep(-.6, .7, normal.y));\noutgoingLight += vec3(.05, .3, 1.) * rim * uGlow;\n#include <opaque_fragment>');
+      'float rim = pow(1. - abs(normal.z), 1.6) * (.45 + .55 * smoothstep(-.6, .7, normal.y));\noutgoingLight += vec3(.02, .34, 1.) * rim * uGlow;\n#include <opaque_fragment>');
   };
   maskMat.needsUpdate = true;
 
@@ -99,6 +125,10 @@ export function makeFlames(THREE, renderer, scene, holder, maskMat) {
         t += STEP; sim.uniforms.t.value = t; sim.uniforms.prev.value = a.texture;
         renderer.setRenderTarget(b); renderer.render(simScene, simCam); const x = a; a = b; b = x;
       }
+      simQuad.material = blur;
+      blur.uniforms.src.value = a.texture; blur.uniforms.dir.value.set(1 / 64, 0); renderer.setRenderTarget(g1); renderer.render(simScene, simCam);
+      blur.uniforms.src.value = g1.texture; blur.uniforms.dir.value.set(0, 1 / 64); renderer.setRenderTarget(g2); renderer.render(simScene, simCam);
+      simQuad.material = sim;
       renderer.setRenderTarget(target); renderer.setClearColor(clear, alpha);
     }
     // sit just behind the mask, sized up to match the extra distance
