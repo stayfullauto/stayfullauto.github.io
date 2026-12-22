@@ -71,15 +71,21 @@ window.FA_PROJECTS = [
   },
   {
     slug: 'ops', title: 'ops', lines: ['ops'],
-    client: 'full auto', year: '2026', type: 'to-do app',
+    client: 'full auto', year: '2026', type: 'to-do app, in testing',
     services: ['product design', 'android app', 'illustration'],
     url: '',
     intro: 'a to-do list that does one thing and gets out of the way.',
     body: [
       'type, tick, done. no account, no sync, no streaks to guilt you. a black focus ball bounces around the list until you need it, then fills the screen as a timer.',
-      'everything is lowercase and set in the pixel serif that became the full auto look. when the list is empty it drops to the floor.'
+      'everything is lowercase and set in the pixel serif that became the full auto look. when the list is empty it drops to the floor.',
+      'ops is currently under testing. we\u2019re living with it, breaking it and fixing it before it goes out into the world.'
     ],
-    images: [{ ratio: 16 / 9, wide: true }, { ratio: 4 / 5 }, { ratio: 4 / 5 }, { ratio: 16 / 9, wide: true }]
+    images: [
+      { src: 'work/ops/hero.jpg', ratio: 16 / 9, wide: true, alt: 'three ops screens: the focus timer, today\u2019s list and history' },
+      { src: 'work/ops/splash.jpg', ratio: 4 / 5, alt: 'ops splash screen with a samurai riding a dragon' },
+      { src: 'work/ops/focus.jpg', ratio: 4 / 5, alt: 'the ops focus timer filling the screen in black' },
+      { src: 'work/ops/history.jpg', ratio: 16 / 9, wide: true, alt: 'today\u2019s list next to the history calendar' }
+    ]
   },
   {
     slug: 'purple-b', title: 'purple b', lines: ['purple b'],

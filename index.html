@@ -19,6 +19,7 @@
 <meta name="twitter:image" content="https://stayfullauto.com/og.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://stayfullauto.com/#org","name":"full auto","alternateName":["Full Auto","full auto studio","Full Auto Studio"],"url":"https://stayfullauto.com/","logo":"https://stayfullauto.com/icon-512.png","image":"https://stayfullauto.com/og.png","description":"independent creative & digital studio. brands, digital experiences and products, thoughtfully designed and properly built.","email":"stayfullauto@gmail.com","slogan":"sicker than your average."},{"@type":"WebSite","@id":"https://stayfullauto.com/#site","name":"full auto","alternateName":"Full Auto","url":"https://stayfullauto.com/","publisher":{"@id":"https://stayfullauto.com/#org"}}]}</script>
 <meta name="theme-color" content="#ffffff">
+<script src="theme.js?v=1"></script>
 <script>try{if(sessionStorage.getItem('fa-wipe')==='1')document.documentElement.classList.add('wiping');if(sessionStorage.getItem('fa-smart'))document.documentElement.classList.add('smart');if(sessionStorage.getItem('fa-home'))document.documentElement.classList.add('homing')}catch(e){}</script>
 <style>html.wiping body::after{content:'';position:fixed;inset:0;background:#111;z-index:299}html.smart,html.smart body,html.smart #view{background:var(--paper,#fff)!important}html.homing body::after{content:'';position:fixed;inset:0;background:var(--paper,#fff);z-index:299;transition:opacity .8s ease}html.homing.home-go body::after{opacity:0}</style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
@@ -84,6 +85,7 @@ section.fold{position:relative;height:100vh;height:100svh;min-height:540px;displ
 .eyebrow2{margin:0 0 18px;font:500 13px/1 var(--body);color:var(--mute);letter-spacing:.01em}
 .h2{max-width:16ch;text-wrap:balance}
 .lead2{margin:-8px 0 40px;max-width:52ch;color:#444;font-size:17px}
+.lead2 + .lead2{margin-top:-24px}
 .cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,6vw,96px);align-items:start}
 .cols .big{margin:0;font:500 clamp(22px,2.6vw,34px)/1.2 var(--body);letter-spacing:-0.035em;text-wrap:balance}
 .cols p{margin:0 0 1em;color:#444;max-width:52ch}
@@ -132,8 +134,8 @@ section.fold{position:relative;height:100vh;height:100svh;min-height:540px;displ
 @media (prefers-reduced-motion:reduce){.lab-cta::before,.lab-cta::after,.lab-halo,.lab-sheen{animation:none}}
 @media (max-width:760px){.lab-head{grid-template-columns:1fr;gap:0}.lab-head .h2{margin-bottom:24px}.lab-card{aspect-ratio:4/5}}
 /* the canvas */
-.pgm{position:fixed;inset:0;z-index:400;user-select:none;-webkit-user-select:none;background:#050505;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .45s ease;touch-action:none;cursor:grab}
-.pgm.open{opacity:1;pointer-events:auto}
+.pgm{position:fixed;inset:0;z-index:400;user-select:none;-webkit-user-select:none;background:#050505;overflow:hidden;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s ease,visibility 0s .45s;touch-action:none;cursor:grab}
+.pgm.open{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .45s ease,visibility 0s}
 .pgm.drag{cursor:grabbing}
 .pgm-world{position:absolute;inset:0}
 .pgm-item{position:absolute;left:0;top:0;overflow:hidden;background:#141414;cursor:pointer;will-change:transform}
@@ -302,7 +304,7 @@ section{padding-block:96px clamp(64px,9vw,140px)}
     <a class="navlogo" href="#fold" aria-label="full auto, back to top"><svg viewBox="21 21 290 72" aria-hidden="true"><use href="#logoSym" x="21" y="21" width="290" height="72"/></svg></a>
     <span class="navnote"><i></i>independent design studio</span>
     <span class="navlinks"><a href="#work">work</a><a href="#lab">lab</a><a href="#services">what we do</a><a href="#about">about</a></span>
-    <a class="navcta" href="#contact">let's talk</a>
+    <span class="navend"><button type="button" class="themebtn" id="themeBtn" aria-label="switch to dark mode">dark</button><a class="navcta" href="#contact">let's talk</a></span>
   </nav>
   <script>/* coming home from the nav logo: hold the logo in place from the very first frame */
   try{var hr=JSON.parse(sessionStorage.getItem('fa-home')||'null'),hl=document.querySelector('.navlogo');if(hr&&hl){var hc=hl.cloneNode(true);hc.removeAttribute('href');hc.setAttribute('aria-hidden','true');hc.style.cssText='position:fixed;left:'+hr.l+'px;top:'+hr.t+'px;width:'+hr.w+'px;height:'+hr.h+'px;z-index:302;pointer-events:none;display:block;margin:0';var hs=hc.querySelector('svg');if(hs)hs.style.cssText='display:block;width:100%;height:100%;fill:'+hr.fill;document.documentElement.appendChild(hc);window.__homeLogo=hc}}catch(e){}</script>
@@ -318,7 +320,8 @@ section{padding-block:96px clamp(64px,9vw,140px)}
     <div class="wrap">
       <p class="eyebrow2">THE STUDIO</p>
       <h2 class="h2">not your average creative outfit.</h2>
-      <p class="lead2">we're full auto. a small, independent creative studio with a thing for making things better. we think big, sweat the small stuff and have a healthy dislike for boring. from building brands to making digital products, we bring good ideas to life with a little more thought, a lot more intent and zero unnecessary nonsense. we don't just make things look good. we make sure they work.</p>
+      <p class="lead2">we're full auto. a small, independent creative studio with a thing for making things better. we think big, sweat the small stuff and have a healthy dislike for boring.</p>
+      <p class="lead2">from building brands to making digital products, we bring good ideas to life with a little more thought, a lot more intent and zero unnecessary nonsense. we don't just make things look good. we make sure they work.</p>
     </div>
   </section>
 
@@ -392,7 +395,7 @@ section{padding-block:96px clamp(64px,9vw,140px)}
   </section>
 </main></div></div>
 
-<script src="projects.js?v=1115c"></script>
+<script src="projects.js?v=1222"></script>
 <script>
 (function () {
   var reduce = false;
