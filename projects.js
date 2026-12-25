@@ -71,7 +71,7 @@ window.FA_PROJECTS = [
   },
   {
     slug: 'ops', title: 'ops', lines: ['ops'],
-    client: 'full auto', year: '2026', type: 'to-do app, in testing',
+    client: 'full auto', year: '2026', type: 'to-do app', status: 'in testing',   // status shows on the project page only, not in the list
     services: ['product design', 'android app', 'illustration'],
     url: '',
     intro: 'a to-do list that does one thing and gets out of the way.',
@@ -123,7 +123,7 @@ window.FA_PROJECTS = [
   },
   {
     slug: 'indyra', title: 'indyra', lines: ['indyra'],
-    client: 'indyra', year: '2026', type: 'branding & digital',
+    client: 'indyra', year: '2023', type: 'branding & digital',
     services: ['brand identity', 'website', 'illustration', 'motion', 'pitch deck'],
     url: '',
     intro: 'a digital ecosystem that rewards people for keeping their clothes in circulation.',

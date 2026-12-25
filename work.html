@@ -250,7 +250,7 @@ html.arriving .p-title span i{animation-delay:.45s}html.arriving .p-title span:n
   </nav>
 <main class="proj" id="proj"></main>
 </div></div>
-<script src="projects.js?v=1222"></script>
+<script src="projects.js?v=1223"></script>
 <script src="reveal.js?v=1"></script>
 <script>
 // Project page: reads the project named in the address (work.html#slug) from projects.js
@@ -274,7 +274,7 @@ html.arriving .p-title span i{animation-delay:.45s}html.arriving .p-title span:n
     }).join('');
     el.innerHTML =
       '<header class="p-head"><h1 class="p-title">' + p.lines.map(function (l) { return '<span><i>' + esc(l) + '</i></span>'; }).join('') + '</h1></header>' +
-      '<dl class="p-meta"><div><dt>client</dt><dd>' + esc(p.client) + '</dd></div><div><dt>what it is</dt><dd>' + esc(p.type) + '</dd></div>' +
+      '<dl class="p-meta"><div><dt>client</dt><dd>' + esc(p.client) + '</dd></div><div><dt>what it is</dt><dd>' + esc(p.type + (p.status ? ', ' + p.status : '')) + '</dd></div>' +
       '<div><dt>what we did</dt><dd>' + p.services.map(esc).join('<br>') + '</dd></div>' +
       '<div><dt>year</dt><dd>' + esc(p.year) + (p.url ? '<br><a href="' + esc(p.url) + '" target="_blank" rel="noopener">visit \u2197</a>' : '') + '</dd></div></dl>' +
       '<section class="p-copy"><p class="lead">' + esc(p.intro) + '</p><div class="body">' + p.body.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '</div></section>' +
